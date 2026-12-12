@@ -51,6 +51,7 @@ export default function RootLayout({
               color="var(--progress)"
               height={2.5}
               showForHashAnchor={false}
+              shadow={false}
             />
             <Toaster richColors />
             <main>{children}</main>

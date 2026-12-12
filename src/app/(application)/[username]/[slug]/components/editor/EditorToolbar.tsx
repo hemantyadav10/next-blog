@@ -1,23 +1,20 @@
 import { Button } from '@/components/ui/button';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { type Editor } from '@tiptap/react';
 import {
   Bold,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   Code,
   Heading,
   Italic,
   List,
   Minus,
-  MoreHorizontal,
   Quote,
   SquareCode,
   Strikethrough,
@@ -38,6 +35,7 @@ interface ToolbarAction {
 const MenuBar = ({ editor }: { editor: Editor | null }) => {
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
+  const [showTools, setShowTools] = useState(false);
 
   if (!editor) return null;
 
@@ -71,9 +69,6 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       onClick: () => editor.chain().focus().toggleCodeBlock().run(),
       isActive: () => editor.isActive('codeBlock'),
     },
-  ];
-
-  const secondaryActions: ToolbarAction[] = [
     {
       id: 'underline',
       label: 'Underline',
@@ -119,38 +114,34 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-1 p-1">
-      {/* Primary actions */}
-      {primaryActions.map(renderActionButton)}
-      {/* Link Dialog */}
-      <AddLinkDialog
-        editor={editor}
-        open={linkPopoverOpen}
-        setOpen={setLinkPopoverOpen}
-        linkUrl={linkUrl}
-        setLinkUrl={setLinkUrl}
-      />
-      <Popover>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <MoreHorizontal />
-                <span className="sr-only">More options</span>
-              </Button>
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>More options</p>
-          </TooltipContent>
-        </Tooltip>
-        <PopoverContent className="w-auto p-1" align="end">
-          <div className="grid grid-cols-3 gap-1">
-            {secondaryActions.map(renderActionButton)}
-          </div>
-        </PopoverContent>
-      </Popover>
-      <MarkdownHelp />
+    <div className="flex min-w-0 flex-1 items-center gap-0.5">
+      <Button
+        title="Show formatting"
+        onClick={() => setShowTools((prev) => !prev)}
+        variant="ghost"
+        size="icon-sm"
+        className="shrink-0"
+      >
+        {showTools ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+      </Button>
+
+      <div className="scrollbar-hide relative flex min-w-0 items-center gap-0.5 overflow-x-auto">
+        {showTools && (
+          <>
+            {/* Primary actions */}
+            {primaryActions.map(renderActionButton)}
+            {/* Link Dialog */}
+            <AddLinkDialog
+              editor={editor}
+              open={linkPopoverOpen}
+              setOpen={setLinkPopoverOpen}
+              linkUrl={linkUrl}
+              setLinkUrl={setLinkUrl}
+            />
+          </>
+        )}
+        <MarkdownHelp />
+      </div>
     </div>
   );
 };
@@ -161,16 +152,16 @@ const renderActionButton = (action: ToolbarAction) => {
     <Tooltip key={action.id} delayDuration={300}>
       <TooltipTrigger asChild>
         <Button
+          aria-label={action.label}
           variant={active ? 'secondary' : 'ghost'}
-          size="icon"
-          className={`${active ? 'text-primary' : ''}`}
+          size="icon-sm"
+          className={cn('shrink-0', active && 'text-primary')}
           onClick={(e) => {
             e.preventDefault();
             action.onClick();
           }}
         >
           {action.icon}
-          <span className="sr-only">{action.label}</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top">{action.label}</TooltipContent>

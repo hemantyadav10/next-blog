@@ -323,7 +323,7 @@
     }
 
     & pre {
-      @apply relative my-4 overflow-auto rounded-sm border bg-[#151b23] p-4 font-mono text-sm text-[#e6edf3] [tab-size:2] print:break-inside-avoid;
+      @apply relative my-4 overflow-auto rounded-sm border bg-[#151b23] p-4 font-mono text-sm [tab-size:2] text-[#e6edf3] print:break-inside-avoid;
       & code {
         @apply m-0 block min-w-max;
       }
@@ -354,6 +354,22 @@
     & mark {
       @apply bg-highlight/30 text-inherit;
     }
+  }
+
+  /* Collapsed comment: flatten blocks so one line-clamp spans all paragraphs */
+  /*.comment-clamped :is(p, ul, ol, li, blockquote, h2, h3, h4) {
+    display: inline;
+  }*/
+  .comment-clamped p:not(:last-child)::after {
+    content: '\A\A'; /* one blank line between paragraphs */
+    white-space: pre;
+  }
+  .comment-clamped li::before {
+    content: '• ';
+  }
+  .comment-clamped li:not(:last-child)::after {
+    content: '\A';
+    white-space: pre;
   }
 }
 

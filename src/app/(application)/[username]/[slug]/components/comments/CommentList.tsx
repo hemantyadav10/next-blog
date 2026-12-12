@@ -3,9 +3,8 @@
 import { ClientErrorState } from '@/components/ClientErrorState';
 import CommentSkeleton from '@/components/skeletons/CommentSkeleton';
 import { Button } from '@/components/ui/button';
-import { fetchComments, fetchReplies } from '@/lib/api/comments.api';
+import { commentsQueryOptions } from '@/lib/queries/comments.queries';
 import { cn } from '@/lib/utils';
-import { CommentResponse } from '@/types/comment.types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ChevronDown, PlusCircleIcon } from 'lucide-react';
 import CommentCard from './CommentCard';
@@ -14,7 +13,6 @@ import type { User } from './CommentEditor';
 interface CommentListProps {
   blogId: string;
   isAuthenticated: boolean;
-  intialData?: CommentResponse;
   isCommentsEnabled: boolean;
   depth?: number;
   slug: string;
@@ -27,17 +25,12 @@ function CommentList({
   blogId,
   isAuthenticated,
   user,
-  intialData,
   isCommentsEnabled,
   depth = 0,
   slug,
   authorUsername,
   commentId,
 }: CommentListProps) {
-  const queryKey = commentId
-    ? ['replies', blogId, commentId]
-    : ['comments', blogId];
-
   const {
     data,
     fetchNextPage,
@@ -46,24 +39,7 @@ function CommentList({
     isError,
     error,
     isLoading,
-  } = useInfiniteQuery({
-    queryKey,
-    queryFn: async ({ pageParam }) => {
-      if (commentId) {
-        return await fetchReplies({ blogId, cursor: pageParam, commentId });
-      } else {
-        return await fetchComments({ blogId, cursor: pageParam });
-      }
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.pageInfo.nextCursor,
-    initialData: intialData
-      ? {
-          pageParams: [undefined],
-          pages: [intialData],
-        }
-      : undefined,
-  });
+  } = useInfiniteQuery(commentsQueryOptions({ blogId, commentId }));
 
   if (isLoading) return <CommentListSkeleton />;
 

@@ -22,7 +22,7 @@ function MarkdownHelp() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size={'icon'} variant="ghost" title="Markdown Help">
+        <Button size={'icon-sm'} variant="ghost" title="Markdown Help">
           <InfoIcon />
         </Button>
       </DialogTrigger>
@@ -42,7 +42,7 @@ function MarkdownHelp() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <ShortcutRow symbol="# + Space" label="Heading" />
+              <ShortcutRow symbol="### + Space" label="Heading" />
               <ShortcutRow symbol="**Bold**" label="Bold" />
               <ShortcutRow symbol="*Italic*" label="Italic" />
               <ShortcutRow symbol="Ctrl+U" label="Underline" />

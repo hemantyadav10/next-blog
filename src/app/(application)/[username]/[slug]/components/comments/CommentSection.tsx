@@ -1,8 +1,13 @@
 import { ErrorState } from '@/components/error-state';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { fetchComments } from '@/lib/api/comments.api';
 import { verifyAuth } from '@/lib/auth';
+import { commentsQueryOptions } from '@/lib/queries/comments.queries';
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query';
 import { AlertTriangleIcon } from 'lucide-react';
 import LoginPromptDialog from '../LoginPromptDialog';
 import CommentEditor from './CommentEditor';
@@ -25,11 +30,11 @@ async function CommentSection({
 }: CommentSectionProps) {
   const { isAuthenticated, user } = await verifyAuth();
 
-  let data;
-  let fetchError = null;
+  const queryClient = new QueryClient();
+  let fetchError: string | null = null;
 
   try {
-    data = await fetchComments({ blogId });
+    await queryClient.infiniteQuery(commentsQueryOptions({ blogId }));
   } catch (error) {
     fetchError =
       error instanceof Error ? error.message : 'Failed to load comments';
@@ -83,26 +88,27 @@ async function CommentSection({
 
       {fetchError && <ErrorState resource="comments" />}
 
-      {data && !fetchError && (
-        <CommentList
-          blogId={blogId}
-          isAuthenticated={isAuthenticated}
-          user={
-            user
-              ? {
-                  _id: user.userId,
-                  username: user.username,
-                  firstName: user.firstName,
-                  lastName: user.lastName,
-                  profilePicture: user.profilePicture ?? '',
-                }
-              : undefined
-          }
-          intialData={data}
-          isCommentsEnabled={isCommentsEnabled}
-          slug={slug}
-          authorUsername={authorUsername}
-        />
+      {!fetchError && (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+          <CommentList
+            blogId={blogId}
+            isAuthenticated={isAuthenticated}
+            user={
+              user
+                ? {
+                    _id: user.userId,
+                    username: user.username,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    profilePicture: user.profilePicture ?? '',
+                  }
+                : undefined
+            }
+            isCommentsEnabled={isCommentsEnabled}
+            slug={slug}
+            authorUsername={authorUsername}
+          />
+        </HydrationBoundary>
       )}
     </div>
   );

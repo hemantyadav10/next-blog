@@ -43,6 +43,7 @@ import LoginPromptDialog from '../LoginPromptDialog';
 import type { User } from './CommentEditor';
 import CommentList from './CommentList';
 import DeleteCommentDialog from './DeleteCommentDialog';
+import ExpandableContent from '@/components/ExpandableContent';
 
 interface CommentItemProps {
   depth?: number;
@@ -71,7 +72,6 @@ const CommentItem = ({
   const editorRef = useRef<RichTextCommentEditorRef>(null);
   const [showReplies, setShowReplies] = useState<boolean>(viewReplies);
   const [showThread, setShowThread] = useState<boolean>(true);
-  const contentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const commentPath = `/${authorUsername}/${slug}/comments/${comment._id}`;
   const isDesktop = useMediaQuery('(min-width: 768px)');
@@ -95,19 +95,6 @@ const CommentItem = ({
   // Local state for mutable display fields
   const [localContent, setLocalContent] = useState(comment.content);
   const [localIsEdited, setLocalIsEdited] = useState(comment.isEdited);
-
-  // TODO: Implement read more commment content functionality
-  // With the current approach read more only shows for replies, not for top level comments
-
-  // const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  // const [isTruncated, setIsTruncated] = useState<boolean>(false);
-
-  // useLayoutEffect(() => {
-  //     const element = contentRef.current;
-  //     if (element) {
-  //       setIsTruncated(element.scrollHeight > element.clientHeight);
-  //     }
-  // }, [comment.content]);
 
   const handleReplyClick = () => {
     if (depth === MAX_NESTING_DEPTH) {
@@ -477,7 +464,7 @@ const CommentItem = ({
                   content={localContent}
                   onSubmit={handleEditComment}
                   isLoading={isPending}
-                  submitLabel="Save Changes"
+                  submitLabel="Save"
                 />
               </div>
             ) : (
@@ -530,31 +517,12 @@ const CommentItem = ({
                       {comment.content}
                     </p>
                   ) : (
-                    <div
-                      ref={contentRef}
-                      className={cn(
-                        'tiptap-preview w-full max-w-none px-2 text-sm',
-                        // !isExpanded && 'line-clamp-4',
-                      )}
-                      dangerouslySetInnerHTML={{ __html: cleanCommentContent }}
+                    <ExpandableContent
+                      html={cleanCommentContent}
+                      lines={4}
+                      className="tiptap-preview w-full max-w-none px-2 text-sm"
                     />
                   )}
-                  {/* {isTruncated && !isExpanded && (
-                <button
-                  onClick={() => setIsExpanded(true)}
-                  className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors hover:underline"
-                >
-                  Read more
-                </button>
-              )}
-              {isTruncated && isExpanded && (
-                <button
-                  onClick={() => setIsExpanded(false)}
-                  className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors hover:underline"
-                >
-                  Show less
-                </button>
-              )} */}
                 </div>
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                   <div className="flex items-center">
@@ -597,7 +565,7 @@ const CommentItem = ({
                           aria-label="more options"
                           title="More options"
                           variant="ghost"
-                          size={'icon'}
+                          size={'icon-sm'}
                         >
                           <EllipsisIcon />
                         </Button>
@@ -655,6 +623,8 @@ const CommentItem = ({
                 {/* Reply box */}
                 {showReplyBox && isAuthenticated && (
                   <RichTextCommentEditor
+                    firstName={user?.firstName}
+                    profilePicture={user?.profilePicture}
                     ref={editorRef}
                     showMenu
                     showLoader={false}

@@ -111,9 +111,9 @@ const RichTextCommentEditor = ({
   };
 
   return (
-    <div className="flex items-start gap-2">
+    <div className="flex w-full min-w-0 items-start gap-2">
       {firstName && (
-        <Avatar className="hidden size-8 md:block">
+        <Avatar className="size-6 md:size-8">
           <AvatarImage src={profilePicture} />
           <AvatarFallback>{firstName?.charAt(0)}</AvatarFallback>
         </Avatar>
@@ -132,15 +132,15 @@ const RichTextCommentEditor = ({
               'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
             )}
           >
-            {show && <MenuBar editor={editor} />}
             <EditorContent editor={editor} />
             {show && (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <div className="flex flex-1 flex-wrap-reverse justify-end gap-2">
+              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                {show && <MenuBar editor={editor} />}
+                <div className="flex flex-wrap-reverse justify-end gap-2">
                   {showCancelButton && (
                     <Button
                       disabled={isLoading}
-                      variant={'secondary'}
+                      variant={'ghost'}
                       size="sm"
                       onClick={() => {
                         if (onCancel) {

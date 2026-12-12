@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { FormEvent } from 'react';
+import { cn } from '@/lib/utils';
 
 interface AddLinkProps {
   editor: Editor | null;
@@ -90,8 +91,8 @@ export default function AddLinkDialog({
   const triggerButton = (
     <Button
       variant={editor.isActive('link') ? 'secondary' : 'ghost'}
-      size="icon"
-      className={editor.isActive('link') ? 'text-primary' : ''}
+      size="icon-sm"
+      className={cn('shrink-0', editor.isActive('link') ? 'text-primary' : '')}
     >
       <LinkIcon />
       <span className="sr-only">Link</span>
