@@ -96,7 +96,7 @@ export function EngagementChart({ title, data, color }: EngagementChartProps) {
                   className="w-[150px]"
                   nameKey={dataKey}
                   labelFormatter={(value) =>
-                    new Date(value).toLocaleDateString('en-US', {
+                    new Date(String(value)).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric',

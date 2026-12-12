@@ -67,7 +67,7 @@ function CommentList({
 
   if (isLoading) return <CommentListSkeleton />;
 
-  const allComments = data.pages.flatMap((page) => page.comments);
+  const allComments = data?.pages.flatMap((page) => page.comments) ?? [];
 
   return (
     <div className="space-y-3">
